@@ -3,6 +3,7 @@ title: Module 00 - Prepare for the workshop
 description: Check the tools, permissions, network access, and safety boundaries for the workshop.
 ms.topic: tutorial
 parent: Prerequisites
+grand_parent: AKS Workshop
 nav_order: 1
 ---
 
@@ -111,7 +112,7 @@ facilitator.
    ```
 
    Replace the example path with the folder on your computer. For example, if
-   your prompt already shows `PS C:\Users\oreakinodidi\AppMod-Student>`, you
+   your prompt already shows `PS C:\Users\Student\AKS-Workshop>`, you
    are already in that folder and can skip this command.
 
 
@@ -126,5 +127,5 @@ You can identify your repository, selected subscription, resource owner, approve
 network design, and cleanup owner. You have the tools and permissions for the modules
 you will run.
 
-[Next: naming]({{ site.baseurl }}{% link appmod-lab/0-prerequisites/prerequisite-0-2-naming.md %}) |
-[Workshop home]({{ site.baseurl }}{% link index.md %})
+[Next: naming]({{ site.baseurl }}{% link AKS_Workshop/0-Prerequisites/prerequisite-0-2-naming.md %}) |
+[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %})

@@ -1,55 +1,29 @@
 ---
-title: Modernizing Enterprise Apps with Containers
+title: Modernizing Enterprise Apps with Containers to Kubernetes
 description: A facilitator-led workshop for modernizing applications and operating them on Azure Kubernetes Service.
 layout: home
 nav_exclude: true
 ---
 
-New here? Read [About this workshop]({{ site.baseurl }}{% link about.md %}) for an overview,
-learning resources, and the sample apps.
+# Modernizing Enterprise Apps with Containers to Kubernetes
 
-> **A quick note:** The AKS (Azure Kubernetes Service) keeps changing, so images may look different
+Build a practical understanding of containers, Kubernetes, and Azure Kubernetes
+Service (AKS) using the Caldova Bakery sample application.
 
-Work through application modernization from assessment to deployment:
-
-1. 
-
-Finish by cleaning up the workshop environment. T
-
-
-
-## Workshop modules
-
-| Module | Topic |
-| --- | --- |
-
-
-Each module has an overview page with links to its exercise files.
-
-
-## Application source
-
-
+* [Workshop modules]({{ site.baseurl }}{% link AKS_Workshop/index.md %})
+* [About this workshop]({{ site.baseurl }}{% link about.md %})
+* [Caldova Bakery application]({{ site.baseurl }}{% link assets/module3/README.md %})
 
 ## Before you start
 
-Read [the prerequisites]
-
-The Azure exercises create billable resources in a new, dedicated resource group. Agree on a budget, ownership, region, permissions, and deletion with the customer before provisioning.
-
-
+Read the [prerequisites]({{ site.baseurl }}{% link AKS_Workshop/0-Prerequisites/index.md %}).
+Agree on a budget, ownership, region, permissions, and cleanup before provisioning
+Azure resources.
 
 ## Plan your time
 
-Agree on a schedule with your facilitator. F
+Agree on a schedule with your facilitator. Module overviews are available;
+exercise instructions will be updated later. Keep resources only as long as
+needed and confirm cleanup with the resource owner when you finish.
 
-
-Keep the Azure environment until the end of module 06, then complete cleanup in
-module 07. If you pause between sessions, agree on who owns the resources, the
-cost limit, and when they will be deleted.
-
-## Facilitator resources
-
-
-
-[Start with module 00]({{ site.baseurl }}{% link appmod-lab/0-prerequisites/index.md %})
+[Start the workshop]({{ site.baseurl }}{% link AKS_Workshop/index.md %})

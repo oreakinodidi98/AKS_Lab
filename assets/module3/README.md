@@ -73,7 +73,7 @@ non-root runtime user and HTTP listening on port 8080 inside the container.
 Its SDK stage runs on the builder's native CPU, even when targeting an x64
 runtime image from ARM64. NuGet.org is the default package feed. If Docker
 restore fails with `NU1301`, see the
-[Module 4 troubleshooting steps](../../04.Dockerfile.md#if-package-restore-fails-with-nu1301)
+[Module 4 troubleshooting steps](../../AKS_Workshop/2-AKS/04.Dockerfile.md#if-package-restore-fails-with-nu1301)
 to supply an approved mirror with the `NUGET_SOURCE` build argument. For Compose,
 build first with that argument, then start without rebuilding:
 
@@ -110,7 +110,7 @@ Local database files are excluded from Git and Docker build contexts.
 
 An old `ConnectionStrings__BakeryDatabase` value is ignored in SQLite mode.
 If you previously selected SQL Server, remove the `DatabaseProvider` environment
-override to return to the default. The [Module 3 guide](../../03.AppSetUp.md)
+override to return to the default. The [Module 3 guide](../../AKS_Workshop/2-AKS/03.AppSetUp.md)
 includes local cleanup and reset instructions.
 
 No credentials are stored in the repository. `AllowedHosts` permits only

@@ -2,6 +2,7 @@
 title: Naming
 description: Choose consistent names for the Azure resources you create in this workshop.
 parent: Prerequisites
+grand_parent: AKS Workshop
 nav_order: 2
 ---
 
@@ -50,5 +51,5 @@ resource group may have service-generated names. See the
 [Azure resource naming rules](https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules)
 for service-specific restrictions.
 
-[Next: interactive modernization]({{ site.baseurl }}{% link AKS_Workshop/1-intro/index.md %}) |
-[Workshop home]({{ site.baseurl }}{% link index.md %})
+[Next: Introduction]({{ site.baseurl }}{% link AKS_Workshop/1-Intro/index.md %}) |
+[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %})
