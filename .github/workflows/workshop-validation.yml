@@ -1,0 +1,61 @@
+name: Workshop lab validation
+
+on:
+  push:
+    paths:
+      - 'assets/**/*.ps1'
+      - 'assets/module2/**'
+      - '.github/workflows/workshop-validation.yml'
+  pull_request:
+    paths:
+      - 'assets/**/*.ps1'
+      - 'assets/module2/**'
+      - '.github/workflows/workshop-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check PowerShell syntax without running lab scripts
+        shell: pwsh
+        run: |
+          $scripts = @(Get-ChildItem assets -Recurse -Filter *.ps1 -File)
+          if ($scripts.Count -eq 0) { throw 'No workshop PowerShell scripts found.' }
+          $hasErrors = $false
+          foreach ($script in $scripts) {
+            $parseErrors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile(
+              $script.FullName, [ref] $null, [ref] $parseErrors)
+            foreach ($parseError in $parseErrors) {
+              Write-Output "$($script.FullName):$($parseError.Extent.StartLineNumber): $($parseError.Message)"
+              $hasErrors = $true
+            }
+          }
+          if ($hasErrors) { throw 'Workshop PowerShell syntax validation failed.' }
+      - name: Install kubeconform
+        shell: bash
+        env:
+          KUBECONFORM_VERSION: v0.8.0
+        run: |
+          mkdir -p "$RUNNER_TEMP/kubeconform"
+          cd "$RUNNER_TEMP/kubeconform"
+          release="https://github.com/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION"
+          curl --fail --silent --show-error --location "$release/kubeconform-linux-amd64.tar.gz" --output kubeconform-linux-amd64.tar.gz
+          curl --fail --silent --show-error --location "$release/CHECKSUMS" --output CHECKSUMS
+          sha256sum --check --ignore-missing CHECKSUMS
+          tar -xzf kubeconform-linux-amd64.tar.gz kubeconform
+      - name: Validate Kubernetes manifests
+        shell: bash
+        run: '"$RUNNER_TEMP/kubeconform/kubeconform" -strict -summary -kubernetes-version 1.35.0 assets/module2'

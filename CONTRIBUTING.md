@@ -72,6 +72,44 @@ If you're affected by an issue, use the original issue's 👍 reaction to help u
 
 ## Development
 
+### Automated checks
+
+The [GitHub Actions workflows](.github/workflows/) validate the current AKS lab:
+
+| Workflow | Checks |
+|----------|--------|
+| [Caldova Bakery build and smoke tests](.github/workflows/workshop-app.yml) | Restores and builds the .NET 8 app in `assets/module3`, starts it on loopback with a disposable SQLite database, and runs its existing smoke tests. |
+| [Workshop lab validation](.github/workflows/workshop-validation.yml) | Parses PowerShell scripts under `assets` without executing them and validates the Kubernetes manifests in `assets/module2` with kubeconform against Kubernetes 1.35.0 schemas. |
+
+These workflows run on pushes and pull requests that change their inputs or
+workflow files. They also support manual runs from the Actions tab. They do not
+provision Azure resources, publish images, or deploy workloads. Manifest checks
+validate schemas, not cluster admission policies or runtime behavior.
+
+For local application build and smoke-test commands, see
+[Caldova Bakery validation](assets/module3/README.md#validate). Use disposable
+demo data because the smoke tests leave one fictional order in the database.
+The app remains on .NET 8 for this lab; CI does not upgrade its target framework.
+
+Site builds and generated-page link checks are not configured.
+
+### Optional issue automation
+
+The [issue triage workflow](.github/workflows/add-to-project.yml) runs when an
+issue opens. Configure these under **Settings > Secrets and variables > Actions**:
+
+* Set the repository variable `PROJECT_URL` to a GitHub Projects URL and the
+  repository secret `ADD_TO_PROJECT_PAT` to a token with access to that project
+  and this repository. See the action's
+  [token setup instructions](https://github.com/actions/add-to-project/tree/v2.0.0#creating-a-pat-and-adding-it-to-your-repository).
+  Without `PROJECT_URL`, the project job skips. A configured URL without a token
+  fails with an explicit error.
+
+* Set the repository variable `ISSUE_LABEL` to an existing label name or a
+  comma-separated list of existing labels. Without it, the labeling job skips.
+  Labeling runs independently of the project job and uses `GITHUB_TOKEN` with
+  permission to write issues.
+
 ### Fork, Clone, Branch, and Create your PR
 
 Start with the approach discussed in your issue.

@@ -1,38 +1,41 @@
-name: Add new issues to this GH Project
+name: Workshop issue triage
 
 on:
   issues:
     types:
       - opened
 
-env:
-  PROJECT_URL: ${{ vars.PROJECT_URL }}
+permissions: {}
 
 jobs:
   add-to-project:
     name: Add issue to project
+    if: ${{ vars.PROJECT_URL != '' }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: read
-      repository-projects: write
+    timeout-minutes: 5
     steps:
-      - uses: actions/add-to-project@v2.0.0
+      - name: Check project token configuration
+        env:
+          ADD_TO_PROJECT_PAT: ${{ secrets.ADD_TO_PROJECT_PAT }}
+        run: |
+          if [ -z "$ADD_TO_PROJECT_PAT" ]; then
+            echo "::error::PROJECT_URL is set, but ADD_TO_PROJECT_PAT is missing. Configure a token with access to the project and repository."
+            exit 1
+          fi
+      - uses: actions/add-to-project@5afcf98fcd03f1c2f92c3c83f58ae24323cc57fd # v2.0.0
         with:
-          project-url: ${{ env.PROJECT_URL }}
-          github-token: ${{ secrets.ADD_TO_PROJECT_PAT || secrets.GITHUB_TOKEN }}
+          project-url: ${{ vars.PROJECT_URL }}
+          github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
   label_issues:
-    needs: add-to-project
+    name: Apply configured issue labels
+    if: ${{ vars.ISSUE_LABEL != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       issues: write
     steps:
-      - run: |
-          if [ -n "$LABELS" ]; then
-            gh issue edit "$NUMBER" --add-label "$LABELS"
-          else
-            echo "No label to add."
-          fi
+      - name: Label the new issue
+        run: gh issue edit "$NUMBER" --add-label "$LABELS"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

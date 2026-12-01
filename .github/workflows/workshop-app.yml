@@ -1,0 +1,63 @@
+name: Caldova Bakery build and smoke tests
+
+on:
+  push:
+    paths:
+      - 'assets/module3/**'
+      - '.github/workflows/workshop-app.yml'
+  pull_request:
+    paths:
+      - 'assets/module3/**'
+      - '.github/workflows/workshop-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: assets/module3
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      ASPNETCORE_ENVIRONMENT: Production
+      DatabaseProvider: Sqlite
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore dependencies
+        run: dotnet restore CaldovaBakery.csproj
+      - name: Build the bakery application
+        run: dotnet build CaldovaBakery.csproj --configuration Release --no-restore
+      - name: Run bakery smoke tests with a disposable SQLite database
+        shell: pwsh
+        env:
+          ConnectionStrings__SqliteDatabase: Data Source=${{ runner.temp }}/caldova-ci.db
+        run: |
+          $baseUrl = 'http://127.0.0.1:5080'
+          $stdout = Join-Path $env:RUNNER_TEMP 'bakery.stdout.log'
+          $stderr = Join-Path $env:RUNNER_TEMP 'bakery.stderr.log'
+          $app = Start-Process dotnet -ArgumentList @(
+            'bin/Release/net8.0/CaldovaBakery.dll', '--urls', $baseUrl
+          ) -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          try {
+            curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 --max-time 2 --retry-max-time 60 "$baseUrl/health"
+            if ($LASTEXITCODE -ne 0) { throw 'Bakery failed to become healthy. See application logs below.' }
+            & ./tests/SmokeTest.ps1 -BaseUrl $baseUrl
+          }
+          finally {
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+            Get-Content $stdout, $stderr
+          }
