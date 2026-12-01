@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.git/
+.vs/
+.vscode/
+.env
+.env.*
+*.user
+tests/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.db-journal
