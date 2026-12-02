@@ -117,15 +117,73 @@ facilitator.
 
 
 
-## Download files as you need them
+## Download the workshop assets
 
+Download the full `assets` folder now so the scripts, Kubernetes manifests,
+images, and sample application are available before you start the modules.
+Run the following in **PowerShell 7 from the root of the student repository you
+just cloned**.
 
+The commands use `Invoke-WebRequest` to download the
+[AKS_Lab repository](https://github.com/oreakinodidi98/AKS_Lab) archive, then copy
+only its `assets` folder into your repository. They leave your README and Git
+history unchanged and remove the temporary download afterward.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$repoRoot = (Get-Location).Path
+
+if (-not (Test-Path -LiteralPath (Join-Path $repoRoot '.git'))) {
+    throw 'Open PowerShell in the root of your cloned student repository, then retry.'
+}
+if (Test-Path -LiteralPath (Join-Path $repoRoot 'assets')) {
+    throw 'An assets folder already exists. Keep your existing work; do not overwrite it.'
+}
+
+$downloadFolder = Join-Path ([System.IO.Path]::GetTempPath()) "aks-workshop-$([guid]::NewGuid())"
+New-Item -ItemType Directory -Path $downloadFolder | Out-Null
+$archive = Join-Path $downloadFolder 'AKS_Lab.zip'
+
+try {
+    Invoke-WebRequest `
+        -Uri 'https://github.com/oreakinodidi98/AKS_Lab/archive/refs/heads/main.zip' `
+        -OutFile $archive
+
+    Expand-Archive -LiteralPath $archive -DestinationPath $downloadFolder
+    Copy-Item -LiteralPath (Join-Path $downloadFolder 'AKS_Lab-main\assets') `
+        -Destination $repoRoot -Recurse -Force
+}
+finally {
+    Remove-Item -LiteralPath $downloadFolder -Recurse -Force
+}
+```
+
+If an `assets` folder already exists, the commands stop instead of replacing it.
+Skip the download if you already have the workshop files. If a download or copy
+fails, read the error before retrying and preserve any files you have edited.
+
+Confirm that the files are in your repository, not inside an extra
+`AKS_Lab-main` folder:
+
+```powershell
+Get-Item -Path @(
+    '.\assets\module1\ClassicSetup.ps1'
+    '.\assets\module2\nginx.yaml'
+    '.\assets\module3\CaldovaBakery.csproj'
+)
+git status --short
+```
+
+The downloaded folder should appear alongside your README. Review the files,
+then use VS Code Source Control to commit and push them to your student
+repository. Review scripts before running them; downloading the assets does
+not create Azure resources.
 
 ## Checkpoint
 
 You can identify your repository, selected subscription, resource owner, approved region,
 network design, and cleanup owner. You have the tools and permissions for the modules
-you will run.
+you will run, and the workshop `assets` folder is available in your repository.
 
 [Next: naming]({{ site.baseurl }}{% link AKS_Workshop/0-Prerequisites/prerequisite-0-2-naming.md %}) |
 [Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %})
