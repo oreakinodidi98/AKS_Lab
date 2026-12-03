@@ -10,8 +10,7 @@ nav_order: 2
 
 ## Overview
 
-Follow Caldova Bakery from a local application to a container image and a
-Kubernetes workload. Reuse the cluster prepared in the introduction.
+This module covers AKS-specific extras that build on the basic Kubernetes cluster from  the intro module. Follow Caldova Bakery from a local application to a container image and a Kubernetes workload. Reuse the cluster prepared in the introduction.
 
 ## Current guides
 
