@@ -73,7 +73,7 @@ non-root runtime user and HTTP listening on port 8080 inside the container.
 Its SDK stage runs on the builder's native CPU, even when targeting an x64
 runtime image from ARM64. NuGet.org is the default package feed. If Docker
 restore fails with `NU1301`, see the
-[Module 4 troubleshooting steps](../../AKS_Workshop/2-AKS/04.Dockerfile.md#if-package-restore-fails-with-nu1301)
+[Docker image troubleshooting steps](../../AKS_Workshop/2-AKS/02.Dockerfile.md#if-package-restore-fails-with-nu1301)
 to supply an approved mirror with the `NUGET_SOURCE` build argument. For Compose,
 build first with that argument, then start without rebuilding:
 
