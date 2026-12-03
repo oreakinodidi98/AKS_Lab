@@ -5,7 +5,6 @@ metadata:
 data:
   my.cnf: |
     !includedir /etc/mysql/conf.d/
-    !includedir /etc/mysql/mysql.conf.d/
 
     [mysqld]
     #Set General Log

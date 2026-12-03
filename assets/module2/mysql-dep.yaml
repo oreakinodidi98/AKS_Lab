@@ -37,7 +37,12 @@ spec:
             - "/bin/sh"
           args:
             - "-c"
-            - "tail -f /usr/log/general.log;"
+            - |
+              echo "Waiting for MySQL general log..."
+              while [ ! -f /usr/log/general.log ]; do
+                sleep 1
+              done
+              exec tail -f /usr/log/general.log
           volumeMounts:
             - name: mysql-log
               mountPath: /usr/log/
