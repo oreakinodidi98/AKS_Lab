@@ -22,10 +22,5 @@ when operating applications on AKS.
 
 Exercise instructions will be added later.
 
-## Navigation
-
-[Previous: Monitoring]({{ site.baseurl }}{% link AKS_Workshop/7-Monitoring/index.md %}) |
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %})
-
 Before finishing the workshop, confirm that the resource owner has removed
 unneeded Azure resources and reviewed any retained data and costs.

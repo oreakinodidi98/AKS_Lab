@@ -21,9 +21,3 @@ storage choices affect a stateful workload.
 ## Exercises
 
 Exercise instructions will be added later.
-
-## Navigation
-
-[Previous: Application]({{ site.baseurl }}{% link AKS_Workshop/5-Application/index.md %}) |
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %}) |
-[Next: Monitoring]({{ site.baseurl }}{% link AKS_Workshop/7-Monitoring/index.md %})

@@ -21,8 +21,3 @@ container and Kubernetes modules.
 ## Exercises
 
 Exercise instructions will be updated later.
-
-## Navigation
-
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %}) |
-[Next: Introduction]({{ site.baseurl }}{% link AKS_Workshop/1-Intro/index.md %})

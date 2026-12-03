@@ -40,9 +40,3 @@ exercises in the setup guide:
 
 Keep the cluster for the next module. Agree on cleanup with your facilitator
 once you have finished the exercises that use it.
-
-## Navigation
-
-[Previous: Prerequisites]({{ site.baseurl }}{% link AKS_Workshop/0-Prerequisites/index.md %}) |
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %}) |
-[Next: AKS]({{ site.baseurl }}{% link AKS_Workshop/2-AKS/index.md %})

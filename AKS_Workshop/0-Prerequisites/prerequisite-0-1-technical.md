@@ -1,5 +1,5 @@
 ---
-title: Module 00 - Prepare for the workshop
+title: Prepare for the workshop
 description: Check the tools, permissions, network access, and safety boundaries for the workshop.
 ms.topic: tutorial
 parent: Prerequisites
@@ -184,6 +184,3 @@ not create Azure resources.
 You can identify your repository, selected subscription, resource owner, approved region,
 network design, and cleanup owner. You have the tools and permissions for the modules
 you will run, and the workshop `assets` folder is available in your repository.
-
-[Next: naming]({{ site.baseurl }}{% link AKS_Workshop/0-Prerequisites/prerequisite-0-2-naming.md %}) |
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %})

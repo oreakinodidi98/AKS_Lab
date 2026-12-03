@@ -21,9 +21,3 @@ Kubernetes workload.
 ## Exercises
 
 Exercise instructions will be added later.
-
-## Navigation
-
-[Previous: Scaling]({{ site.baseurl }}{% link AKS_Workshop/4-Scaling/index.md %}) |
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %}) |
-[Next: Storage]({{ site.baseurl }}{% link AKS_Workshop/6-Storage/index.md %})

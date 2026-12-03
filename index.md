@@ -1,11 +1,11 @@
 ---
-title: Modernizing Enterprise Apps with Containers to Kubernetes
+title: WorkshopPLUS Kubernetes Labs
 description: A facilitator-led workshop for modernizing applications and operating them on Azure Kubernetes Service.
 layout: home
 nav_exclude: true
 ---
 
-# Modernizing Enterprise Apps with Containers to Kubernetes
+# WorkshopPLUS Kubernetes Labs
 
 Build a practical understanding of containers, Kubernetes, and Azure Kubernetes
 Service (AKS) using the Caldova Bakery sample application.

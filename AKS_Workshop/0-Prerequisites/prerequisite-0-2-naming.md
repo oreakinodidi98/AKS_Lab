@@ -50,6 +50,3 @@ does not rename resources. Azure-managed resources such as the AKS node
 resource group may have service-generated names. See the
 [Azure resource naming rules](https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules)
 for service-specific restrictions.
-
-[Next: Introduction]({{ site.baseurl }}{% link AKS_Workshop/1-Intro/index.md %}) |
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %})

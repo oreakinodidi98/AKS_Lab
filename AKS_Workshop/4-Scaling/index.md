@@ -21,9 +21,3 @@ to application demand.
 ## Exercises
 
 Exercise instructions will be added later.
-
-## Navigation
-
-[Previous: Networking]({{ site.baseurl }}{% link AKS_Workshop/3-Networking/index.md %}) |
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %}) |
-[Next: Application]({{ site.baseurl }}{% link AKS_Workshop/5-Application/index.md %})

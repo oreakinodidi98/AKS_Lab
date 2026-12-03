@@ -22,9 +22,3 @@ This module covers AKS-specific extras that build on the basic Kubernetes cluste
 ## Exercises
 
 Exercise instructions will be updated later.
-
-## Navigation
-
-[Previous: Introduction]({{ site.baseurl }}{% link AKS_Workshop/1-Intro/index.md %}) |
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %}) |
-[Next: Networking]({{ site.baseurl }}{% link AKS_Workshop/3-Networking/index.md %})

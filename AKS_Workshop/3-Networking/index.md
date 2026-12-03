@@ -21,9 +21,3 @@ for containerized workloads on AKS.
 ## Exercises
 
 Exercise instructions will be added later.
-
-## Navigation
-
-[Previous: AKS]({{ site.baseurl }}{% link AKS_Workshop/2-AKS/index.md %}) |
-[Workshop home]({{ site.baseurl }}{% link AKS_Workshop/index.md %}) |
-[Next: Scaling]({{ site.baseurl }}{% link AKS_Workshop/4-Scaling/index.md %})

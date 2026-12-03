@@ -1,0 +1,50 @@
+name: Workshop site validation
+
+on:
+  push:
+    paths:
+      - '_config.yml'
+      - 'Gemfile*'
+      - '**/*.md'
+      - '_includes/**'
+      - '_layouts/**'
+      - '_sass/**'
+      - 'assets/**'
+      - 'Tests/Test-WorkshopSite.ps1'
+      - '.github/workflows/workshop-site.yml'
+  pull_request:
+    paths:
+      - '_config.yml'
+      - 'Gemfile*'
+      - '**/*.md'
+      - '_includes/**'
+      - '_layouts/**'
+      - '_sass/**'
+      - 'assets/**'
+      - 'Tests/Test-WorkshopSite.ps1'
+      - '.github/workflows/workshop-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build the GitHub Pages site
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1
+        with:
+          source: .
+          destination: _site
+      - name: Check generated navigation and search
+        shell: pwsh
+        run: ./Tests/Test-WorkshopSite.ps1 -SitePath _site
