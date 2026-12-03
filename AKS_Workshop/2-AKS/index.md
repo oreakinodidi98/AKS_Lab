@@ -14,10 +14,10 @@ This module covers AKS-specific extras that build on the basic Kubernetes cluste
 
 ## Current guides
 
-* [Application setup]({{ site.baseurl }}{% link AKS_Workshop/2-AKS/03.AppSetUp.md %})
+* [Application setup]({{ site.baseurl }}{% link AKS_Workshop/2-AKS/01.AppSetUp.md %})
 * [Build and run the Docker image]({{ site.baseurl }}{% link AKS_Workshop/2-AKS/02.Dockerfile.md %})
-* [Optional minikube setup]({{ site.baseurl }}{% link AKS_Workshop/2-AKS/05.kubernetes_minikube.md %})
-* [AKS deployment outline]({{ site.baseurl }}{% link AKS_Workshop/2-AKS/06.Kubernetes_AKS.md %})
+* [Optional minikube setup]({{ site.baseurl }}{% link AKS_Workshop/2-AKS/03.kubernetes_minikube.md %})
+* [AKS deployment outline]({{ site.baseurl }}{% link AKS_Workshop/2-AKS/04.Kubernetes_AKS.md %})
 
 ## Exercises
 
