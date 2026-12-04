@@ -4,6 +4,7 @@ metadata:
   labels:
     app: caldovabakery-service
   name: caldovabakery-service
+  namespace: caldovabakery
 spec:
   ports:
   - nodePort: 30100

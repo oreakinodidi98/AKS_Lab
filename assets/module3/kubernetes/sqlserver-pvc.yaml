@@ -11,6 +11,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: mssql-data
+  namespace: caldovabakery
 spec:
   accessModes:
     - ReadWriteOnce
