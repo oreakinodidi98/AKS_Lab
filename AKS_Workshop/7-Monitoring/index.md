@@ -1,9 +1,8 @@
 ---
 title: Monitoring
 description: Explore AKS control plane and application metrics with managed Prometheus and Grafana.
-parent: AKS Workshop
 has_children: true
-nav_order: 7
+nav_order: 8
 ---
 
 # Monitoring

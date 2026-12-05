@@ -1,9 +1,8 @@
 ---
 title: Prerequisites
 description: Prepare the tools, access, and resource names for the AKS workshop.
-parent: AKS Workshop
 has_children: true
-nav_order: 0
+nav_order: 1
 ---
 
 # Prerequisites

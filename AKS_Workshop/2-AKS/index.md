@@ -1,9 +1,8 @@
 ---
 title: AKS
 description: Run Caldova Bakery locally, build and publish its Docker image, and deploy it to AKS.
-parent: AKS Workshop
 has_children: true
-nav_order: 2
+nav_order: 3
 ---
 
 # AKS

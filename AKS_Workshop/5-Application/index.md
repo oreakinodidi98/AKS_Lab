@@ -1,9 +1,8 @@
 ---
 title: Application
 description: Explore Kubernetes workload types and deploy independent sample apps with Helm and Flux.
-parent: AKS Workshop
 has_children: true
-nav_order: 5
+nav_order: 6
 ---
 
 # Application

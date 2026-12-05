@@ -1,4 +1,4 @@
-title: WorkshopPLUS Kubernetes Labs
+title: Kubernetes lab
 description: A facilitator-led workshop for containers, Kubernetes, and Azure Kubernetes Service.
 url: https://oreakinodidi98.github.io
 baseurl: /AKS_Lab
@@ -10,7 +10,8 @@ plugins:
 
 nav_enabled: true
 search_enabled: true
-color_scheme: light
+color_scheme: azure
+logo: /assets/images/aks.svg
 
 aux_links:
   Workshop on GitHub:

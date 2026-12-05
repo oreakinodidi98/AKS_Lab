@@ -1,9 +1,8 @@
 ---
 title: Networking
 description: Plan how workloads communicate inside and outside the AKS cluster.
-parent: AKS Workshop
 has_children: true
-nav_order: 3
+nav_order: 4
 ---
 
 # Networking

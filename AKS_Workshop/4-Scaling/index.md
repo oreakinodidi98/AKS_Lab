@@ -1,9 +1,8 @@
 ---
 title: Scaling
 description: Explore node auto-provisioning and the cluster autoscaler in AKS.
-parent: AKS Workshop
 has_children: true
-nav_order: 4
+nav_order: 5
 ---
 
 # Scaling
@@ -21,7 +20,7 @@ Use the workshop cluster and isolated lab resources to explore how pending pods 
 
 ## Exercises
 
-Start with [AKS scaling]({{ site.baseurl }}{% link AKS_Workshop/4-Scaling/01.AKS_scaling.md %}) or return to a specific part:
+Start with [AKS Scaling]({{ site.baseurl }}{% link AKS_Workshop/4-Scaling/01.AKS_scaling.md %}) or return to a specific part:
 
 1. [Prepare the workshop cluster]({{ site.baseurl }}{% link AKS_Workshop/4-Scaling/01.AKS_scaling.md %}#prepare-the-workshop-cluster): Reuse the earlier cluster or create one, then check the region and available capacity.
 

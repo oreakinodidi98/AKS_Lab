@@ -3,7 +3,6 @@ title: Prepare for the workshop
 description: Check the tools, permissions, network access, and safety boundaries for the workshop.
 ms.topic: tutorial
 parent: Prerequisites
-grand_parent: AKS Workshop
 nav_order: 1
 ---
 

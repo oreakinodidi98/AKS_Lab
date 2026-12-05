@@ -2,7 +2,6 @@
 title: Naming
 description: Choose consistent names for the Azure resources you create in this workshop.
 parent: Prerequisites
-grand_parent: AKS Workshop
 nav_order: 2
 ---
 

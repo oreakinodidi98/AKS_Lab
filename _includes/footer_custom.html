@@ -1,10 +1,9 @@
-{%- assign workshop_root = site.html_pages | where: "path", "AKS_Workshop/index.md" | first -%}
-{%- assign modules = site.html_pages | where: "parent", workshop_root.title | where: "nav_exclude", false | sort: "nav_order" -%}
+{%- assign modules = site.html_pages | where: "has_children", true | where_exp: "item", "item.parent == nil" | where: "nav_exclude", false | sort: "nav_order" -%}
 {%- capture reading_order -%}
-  index.md|about.md|{{ workshop_root.path }}|
+  index.md|about.md|
   {%- for module in modules -%}
     {{ module.path }}|
-    {%- assign lessons = site.html_pages | where: "parent", module.title | where: "grand_parent", workshop_root.title | where: "nav_exclude", false | sort: "nav_order" -%}
+    {%- assign lessons = site.html_pages | where: "parent", module.title | where: "nav_exclude", false | sort: "nav_order" -%}
     {%- for lesson in lessons -%}
       {{ lesson.path }}|
     {%- endfor -%}
@@ -34,10 +33,10 @@
     {% if previous_page %}
       <a class="btn mb-2 mr-2" href="{{ previous_page.url | relative_url }}" rel="prev">Previous: {{ previous_page.title | escape }}</a>
     {% endif %}
-    {% if page.path == workshop_root.path %}
+    {% if page.path == 'about.md' %}
       <a class="btn mb-2 mr-2" href="{{ '/' | relative_url }}">Site home</a>
     {% else %}
-      <a class="btn mb-2 mr-2" href="{{ site.baseurl }}{% link AKS_Workshop/index.md %}">Workshop home</a>
+      <a class="btn mb-2 mr-2" href="{{ site.baseurl }}{% link about.md %}#workshop-modules">Workshop modules</a>
     {% endif %}
     {% if next_page %}
       <a class="btn mb-2" href="{{ next_page.url | relative_url }}" rel="next">Next: {{ next_page.title | escape }}</a>

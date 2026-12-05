@@ -7,8 +7,16 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $homeHtml = Get-Content -LiteralPath (Join-Path $SitePath 'index.html') -Raw
-if ($homeHtml -notmatch '<a\b[^>]*class="[^"]*\bsite-title\b[^"]*"[^>]*>\s*WorkshopPLUS Kubernetes Labs\s*</a>') {
-    throw 'The home page must display the workshop title in the sidebar.'
+$siteBrand = [regex]::Match($homeHtml, '(?s)<a\b[^>]*class="[^"]*\bsite-title\b[^"]*"[^>]*>(.*?)</a>')
+$brandText = [System.Net.WebUtility]::HtmlDecode(($siteBrand.Groups[1].Value -replace '<[^>]+>', '')).Trim()
+if (-not $siteBrand.Success -or $brandText -cne 'Kubernetes lab') {
+    throw 'The home page must display Kubernetes lab in the sidebar.'
+}
+$logoPath = '/AKS_Lab/assets/images/aks.svg'
+if (-not $siteBrand.Value.Contains("src=`"$logoPath`"") -or
+    [regex]::Matches($homeHtml, [regex]::Escape("src=`"$logoPath`"")).Count -ne 2 -or
+    -not (Test-Path -LiteralPath (Join-Path $SitePath 'assets/images/aks.svg') -PathType Leaf)) {
+    throw 'The AKS logo must resolve locally and appear in both the site header and home-page content.'
 }
 if ($homeHtml -notmatch '<input\b[^>]*id="search-input"') {
     throw 'The home page is missing the search input.'
@@ -21,7 +29,6 @@ if (-not $navigation.Success) {
 
 $navigationTargets = @(
     'about.html'
-    'AKS_Workshop/'
     'AKS_Workshop/0-Prerequisites/'
     'AKS_Workshop/1-Intro/'
     'AKS_Workshop/2-AKS/'
@@ -50,6 +57,62 @@ foreach ($target in $navigationTargets) {
     }
 }
 
+$topTargets = [System.Collections.Generic.List[string]]::new()
+$childrenByModule = @{}
+$listDepth = 0
+$currentModule = $null
+foreach ($tag in [regex]::Matches($navigation.Value, '(?s)<(?<closing>/)?ul\b[^>]*>|<a\b[^>]*\bhref="(?<href>[^"]+)"[^>]*>')) {
+    if ($tag.Groups['href'].Success) {
+        $href = [System.Net.WebUtility]::HtmlDecode($tag.Groups['href'].Value)
+        if ($listDepth -eq 1) {
+            $topTargets.Add($href)
+            $currentModule = $href
+            $childrenByModule[$currentModule] = [System.Collections.Generic.List[string]]::new()
+        }
+        elseif ($listDepth -eq 2 -and $null -ne $currentModule) {
+            $childrenByModule[$currentModule].Add($href)
+        }
+    }
+    elseif ($tag.Groups['closing'].Success) {
+        $listDepth--
+    }
+    else {
+        $listDepth++
+    }
+}
+$expectedTopTargets = @('about.html') + @($navigationTargets | Where-Object { $_.EndsWith('/') })
+if ($topTargets.Count -ne $expectedTopTargets.Count) {
+    throw 'The sidebar must show About this workshop and the nine modules, with no AKS Workshop wrapper or detached lessons.'
+}
+for ($index = 0; $index -lt $expectedTopTargets.Count; $index++) {
+    if ($topTargets[$index] -cne "/AKS_Lab/$($expectedTopTargets[$index])") {
+        throw "The sidebar has a misplaced top-level section: $($topTargets[$index])."
+    }
+}
+foreach ($target in $navigationTargets | Where-Object { -not $_.EndsWith('/') -and $_ -ne 'about.html' }) {
+    $moduleUrl = '/AKS_Lab/' + $target.Substring(0, $target.LastIndexOf('/') + 1)
+    if (-not $childrenByModule.ContainsKey($moduleUrl) -or
+        -not $childrenByModule[$moduleUrl].Contains("/AKS_Lab/$target")) {
+        throw "A lesson must be nested directly under its module: $target."
+    }
+}
+
+$aboutHtml = Get-Content -LiteralPath (Join-Path $SitePath 'about.html') -Raw
+foreach ($anchor in @('workshop-modules', 'workshop-files', 'before-you-start')) {
+    if (-not $aboutHtml.Contains("id=`"$anchor`"")) {
+        throw "About this workshop is missing the migrated $anchor section."
+    }
+}
+foreach ($target in $expectedTopTargets | Where-Object { $_ -ne 'about.html' }) {
+    if (-not $aboutHtml.Contains("href=`"/AKS_Lab/$target`"")) {
+        throw "The module list is missing from About this workshop: $target."
+    }
+}
+$legacyOverview = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/index.html') -Raw
+if (-not $legacyOverview.Contains('href="/AKS_Lab/about.html#workshop-modules"')) {
+    throw 'The previous workshop-index URL must lead readers to the module list on About this workshop.'
+}
+
 $searchPath = Join-Path $SitePath 'assets/js/search-data.json'
 $search = Get-Content -LiteralPath $searchPath -Raw | ConvertFrom-Json -AsHashtable
 $architectureResults = @($search.Values | Where-Object { $_.doc -eq 'Kubernetes architecture' })
@@ -57,6 +120,9 @@ if ($architectureResults.Count -eq 0) {
     throw 'The search index must include the Kubernetes architecture guide.'
 }
 foreach ($entry in $search.Values) {
+    if (($entry.url -split '[#?]', 2)[0] -eq '/AKS_Lab/AKS_Workshop/') {
+        throw 'Search must not promote the superseded workshop overview.'
+    }
     if (-not $entry.url.StartsWith('/AKS_Lab/', [StringComparison]::Ordinal)) {
         throw "A search result has the wrong site base path: $($entry.url)."
     }
@@ -72,7 +138,6 @@ foreach ($entry in $search.Values) {
 $readingOrder = @(
     ''
     'about.html'
-    'AKS_Workshop/'
     'AKS_Workshop/0-Prerequisites/'
     'AKS_Workshop/0-Prerequisites/prerequisite-0-1-technical.html'
     'AKS_Workshop/0-Prerequisites/prerequisite-0-2-naming.html'
@@ -127,6 +192,10 @@ for ($index = 0; $index -lt $readingOrder.Count; $index++) {
 
 $scalingIndex = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/4-Scaling/index.html') -Raw
 $scalingGuide = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/4-Scaling/01.AKS_scaling.html') -Raw
+if ($scalingGuide -notmatch '(?s)<h1\b[^>]*>.*?AKS Scaling\s*</h1>' -or
+    $scalingGuide.Contains('Module 4: AKS Scaling')) {
+    throw 'The scaling exercise heading must be AKS Scaling without the old Module 4 prefix.'
+}
 foreach ($anchor in @('prepare-the-workshop-cluster', 'lab-1-node-auto-provisioning', 'lab-2-cluster-autoscaler', 'finish-the-module')) {
     $target = "/AKS_Lab/AKS_Workshop/4-Scaling/01.AKS_scaling.html#$anchor"
     if (-not $scalingIndex.Contains("href=`"$target`"") -or -not $scalingGuide.Contains("id=`"$anchor`"")) {
@@ -185,12 +254,24 @@ foreach ($anchor in @('choose-your-aks-cluster', 'enable-managed-prometheus', 'c
         throw "The monitoring overview has a missing or incorrect exercise link: $target."
     }
 }
-$monitoringImages = [regex]::Matches($monitoringGuide, '<img\b[^>]*\bsrc="(/AKS_Lab/assets/images/[^"]+)"')
+$monitoringContent = [regex]::Match($monitoringGuide, '(?s)<main\b[^>]*>(.*?)</main>')
+if (-not $monitoringContent.Success) {
+    throw 'The monitoring guide has no main content.'
+}
+$monitoringImages = [regex]::Matches($monitoringContent.Groups[1].Value, '<img\b[^>]*>')
 if ($monitoringImages.Count -eq 0) {
     throw 'The monitoring guide has no workshop images.'
 }
 foreach ($image in $monitoringImages) {
-    $target = $image.Groups[1].Value.Substring('/AKS_Lab/'.Length)
+    $sourceMatch = [regex]::Match($image.Value, '\bsrc="([^"]*)"')
+    if (-not $sourceMatch.Success -or [string]::IsNullOrWhiteSpace($sourceMatch.Groups[1].Value)) {
+        throw 'The monitoring guide has an image without a source.'
+    }
+    $source = $sourceMatch.Groups[1].Value
+    if (-not $source.StartsWith('/AKS_Lab/assets/images/', [StringComparison]::Ordinal)) {
+        throw "The monitoring guide has an incorrect image path: $source."
+    }
+    $target = $source.Substring('/AKS_Lab/'.Length)
     if (-not (Test-Path -LiteralPath (Join-Path $SitePath $target) -PathType Leaf)) {
         throw "The monitoring guide links to a missing image: $target."
     }
@@ -221,4 +302,4 @@ foreach ($asset in @(
     }
 }
 
-Write-Output "Workshop site validation passed: sidebar links, $($readingOrder.Count) reading-order pages, storage, monitoring and security links and assets, and $($search.Count) search entries."
+Write-Output "Workshop site validation passed: AKS branding, top-level module sections and nested lessons, migrated overview, $($readingOrder.Count) reading-order pages, storage, monitoring and security links and assets, and $($search.Count) search entries."

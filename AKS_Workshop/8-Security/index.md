@@ -1,9 +1,8 @@
 ---
 title: Security
 description: Mount Key Vault secrets and patch container images for AKS.
-parent: AKS Workshop
 has_children: true
-nav_order: 8
+nav_order: 9
 ---
 
 # Security

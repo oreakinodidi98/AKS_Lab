@@ -1,9 +1,8 @@
 ---
 title: Storage
 description: Use Azure Disks, Azure Files and replicated local NVMe storage with independent sample workloads.
-parent: AKS Workshop
 has_children: true
-nav_order: 6
+nav_order: 7
 ---
 
 # Storage
