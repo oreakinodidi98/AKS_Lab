@@ -12,8 +12,7 @@ Start with [About this workshop](about.md) and its module list, or go directly t
 * [Kubernetes sample manifests](assets/module2/)
 * [Caldova Bakery application](assets/module3/README.md)
 
-Module index pages are prepared for the workshop. Exercise instructions will be
-updated later.
+Start at a module overview for its prerequisites and available exercises.
 
 ## Site paths
 

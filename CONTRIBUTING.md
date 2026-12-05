@@ -80,7 +80,7 @@ The [GitHub Actions workflows](.github/workflows/) validate the current AKS lab:
 |----------|--------|
 | [Caldova Bakery build and smoke tests](.github/workflows/workshop-app.yml) | Restores and builds the .NET 8 app in `assets/module3`, starts it on loopback with a disposable SQLite database, and runs its existing smoke tests. |
 | [Workshop lab validation](.github/workflows/workshop-validation.yml) | Parses PowerShell scripts under `assets` without executing them and validates the Kubernetes manifests in `assets/module2` and `assets/module6` with kubeconform against Kubernetes 1.35.0 schemas. Kustomize configuration files are excluded from direct resource checks; the optional GitOps sample is rendered and its output is validated separately. |
-| [Workshop site validation](.github/workflows/workshop-site.yml) | Builds the Jekyll site with the GitHub Pages build image and checks the displayed title, sidebar links, Previous/Next reading order, search input, and search-index destinations. |
+| [Workshop site validation](.github/workflows/workshop-site.yml) | Builds the Jekyll site with the GitHub Pages build image and checks the displayed title and AKS logos, top-level module sections and nested lessons, the overview on About this workshop, Previous/Next reading order, search input, and search-index destinations. |
 
 These workflows run on pushes and pull requests that change their inputs or
 workflow files. They also support manual runs from the Actions tab. They do not
