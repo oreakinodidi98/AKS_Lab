@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: security-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: security-nginx
+  template:
+    metadata:
+      labels:
+        app: security-nginx
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+      containers:
+        - name: nginx
+          image: <registry-login-server>/nginx:<image-tag>
+          ports:
+            - containerPort: 80

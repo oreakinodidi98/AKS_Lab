@@ -4,23 +4,16 @@ metadata:
   name: azure-kv-secret
 spec:
   provider: azure
-  secretObjects:
-    - secretName: k8s-secret
-      type: Opaque
-      data:
-        - objectName: MySecret
-          key: MySecret
   parameters:
     usePodIdentity: "false"
-    useVMManagedIdentity: "false"
-    userAssignedIdentityID: ""
-    clientID: "<client-id>"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "<client-id>"
     keyvaultName: "<key-vault-name>"
     cloudName: ""
     objects: |
       array:
         - |
-          objectName: MySecret
+          objectName: SampleSecret
           objectType: secret
           objectVersion: ""
     tenantId: "<tenant-id>"
