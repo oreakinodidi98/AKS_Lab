@@ -4,7 +4,7 @@ metadata:
   labels:
     app: caldovabakery
   name: caldovabakery
-  namespace: caldovabakery
+  namespace: caldovabakery-objects
 spec:
   replicas: 1
   selector:
@@ -43,7 +43,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: app-deployment
-  namespace: caldovabakery
+  namespace: caldovabakery-objects
 spec:
   selector:
     app: caldovabakery

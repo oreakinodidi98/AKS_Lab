@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: nginx
+  namespace: caldovabakery-objects
 spec:
   selector:
     matchLabels:
