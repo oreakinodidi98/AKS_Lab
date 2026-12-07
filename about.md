@@ -25,6 +25,7 @@ Each module appears directly in the sidebar. Open its overview or expand its sec
 | 6 | [Storage]({{ site.baseurl }}{% link AKS_Workshop/6-Storage/index.md %}) |
 | 7 | [Monitoring]({{ site.baseurl }}{% link AKS_Workshop/7-Monitoring/index.md %}) |
 | 8 | [Security]({{ site.baseurl }}{% link AKS_Workshop/8-Security/index.md %}) |
+| 9 | [DevOps (content in progress)]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/index.md %}) |
 
 Each module has an overview and links to its available exercises. Check its prerequisites before starting independently; some exercises continue from an earlier deployment.
 

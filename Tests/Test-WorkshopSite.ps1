@@ -45,6 +45,9 @@ $navigationTargets = @(
     'AKS_Workshop/7-Monitoring/01.AKS_Monitor.html'
     'AKS_Workshop/8-Security/'
     'AKS_Workshop/8-Security/01.AKS_Security.html'
+    'AKS_Workshop/8-Security/02.KubernetesRBAC.html'
+    'AKS_Workshop/9-DevOps/'
+    'AKS_Workshop/9-DevOps/01.AKS_DevOps.html'
     'AKS_Workshop/2-AKS/04.Kubernetes_AKS.html'
 )
 foreach ($target in $navigationTargets) {
@@ -82,7 +85,7 @@ foreach ($tag in [regex]::Matches($navigation.Value, '(?s)<(?<closing>/)?ul\b[^>
 }
 $expectedTopTargets = @('about.html') + @($navigationTargets | Where-Object { $_.EndsWith('/') })
 if ($topTargets.Count -ne $expectedTopTargets.Count) {
-    throw 'The sidebar must show About this workshop and the nine modules, with no AKS Workshop wrapper or detached lessons.'
+    throw 'The sidebar must show About this workshop and the ten modules, with no AKS Workshop wrapper or detached lessons.'
 }
 for ($index = 0; $index -lt $expectedTopTargets.Count; $index++) {
     if ($topTargets[$index] -cne "/AKS_Lab/$($expectedTopTargets[$index])") {
@@ -162,6 +165,9 @@ $readingOrder = @(
     'AKS_Workshop/7-Monitoring/01.AKS_Monitor.html'
     'AKS_Workshop/8-Security/'
     'AKS_Workshop/8-Security/01.AKS_Security.html'
+    'AKS_Workshop/8-Security/02.KubernetesRBAC.html'
+    'AKS_Workshop/9-DevOps/'
+    'AKS_Workshop/9-DevOps/01.AKS_DevOps.html'
 )
 for ($index = 0; $index -lt $readingOrder.Count; $index++) {
     $target = $readingOrder[$index]
@@ -302,4 +308,15 @@ foreach ($asset in @(
     }
 }
 
-Write-Output "Workshop site validation passed: AKS branding, top-level module sections and nested lessons, migrated overview, $($readingOrder.Count) reading-order pages, storage, monitoring and security links and assets, and $($search.Count) search entries."
+$rbacGuide = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/8-Security/02.KubernetesRBAC.html') -Raw
+foreach ($anchor in @('choose-your-aks-cluster', 'prepare-the-exercise', 'lab-1-access-the-kubernetes-api', 'lab-2-read-a-key-vault-secret-with-workload-id', 'clean-up-the-exercise')) {
+    $target = "/AKS_Lab/AKS_Workshop/8-Security/02.KubernetesRBAC.html#$anchor"
+    if (-not $securityIndex.Contains("href=`"$target`"") -or -not $rbacGuide.Contains("id=`"$anchor`"")) {
+        throw "The security overview has a missing or incorrect RBAC exercise link: $target."
+    }
+}
+if (@($search.Values | Where-Object { $_.doc -eq 'Kubernetes RBAC and Workload ID' }).Count -eq 0) {
+    throw 'The search index must include the standalone Kubernetes RBAC and Workload ID guide.'
+}
+
+Write-Output "Workshop site validation passed: AKS branding, top-level module sections and nested lessons, migrated overview, $($readingOrder.Count) reading-order pages, storage, monitoring, security and RBAC links and assets, and $($search.Count) search entries."
