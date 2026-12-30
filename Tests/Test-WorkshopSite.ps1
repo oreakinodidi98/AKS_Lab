@@ -34,6 +34,7 @@ $navigationTargets = @(
     'AKS_Workshop/2-AKS/'
     'AKS_Workshop/3-Networking/'
     'AKS_Workshop/3-Networking/01.agc.html'
+    'AKS_Workshop/3-Networking/02.ingress.html'
     'AKS_Workshop/4-Scaling/'
     'AKS_Workshop/4-Scaling/01.AKS_scaling.html'
     'AKS_Workshop/5-Application/'
@@ -155,6 +156,7 @@ $readingOrder = @(
     'AKS_Workshop/2-AKS/04.Kubernetes_AKS.html'
     'AKS_Workshop/3-Networking/'
     'AKS_Workshop/3-Networking/01.agc.html'
+    'AKS_Workshop/3-Networking/02.ingress.html'
     'AKS_Workshop/4-Scaling/'
     'AKS_Workshop/4-Scaling/01.AKS_scaling.html'
     'AKS_Workshop/5-Application/'
@@ -213,6 +215,50 @@ foreach ($anchor in @('prepare-the-workshop-cluster', 'lab-1-node-auto-provision
 if (-not $scalingGuide.Contains('src="/AKS_Lab/assets/images/node-list.png"') -or
     -not (Test-Path -LiteralPath (Join-Path $SitePath 'assets/images/node-list.png') -PathType Leaf)) {
     throw 'The scaling guide links to a missing node-list image.'
+}
+
+$networkIndex = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/3-Networking/index.html') -Raw
+$ingressGuide = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/3-Networking/02.ingress.html') -Raw
+if (-not $networkIndex.Contains('href="/AKS_Lab/AKS_Workshop/3-Networking/02.ingress.html"')) {
+    throw 'The Networking overview must link to the standalone Ingress guide.'
+}
+if (@($search.Values | Where-Object { $_.doc -eq 'Ingress' }).Count -eq 0) {
+    throw 'The search index must include the standalone Ingress guide.'
+}
+foreach ($anchor in @(
+    'choose-or-create-an-aks-cluster'
+    'prepare-the-sample-applications'
+    'install-the-ingress-controller'
+    'route-traffic-to-the-applications'
+    'clean-up'
+)) {
+    if (-not $ingressGuide.Contains("id=`"$anchor`"")) {
+        throw "The Ingress guide is missing its exercise section: $anchor."
+    }
+}
+foreach ($asset in @(
+    'assets/module2/ingress/app1-namespace.yaml'
+    'assets/module2/ingress/app1-deploy.yaml'
+    'assets/module2/ingress/app1-svc.yaml'
+    'assets/module2/ingress/app2-deploy.yaml'
+    'assets/module2/ingress/app2-svc.yaml'
+    'assets/module2/ingress/app-ingress.yaml'
+)) {
+    if (-not $ingressGuide.Contains("href=`"/AKS_Lab/$asset`"") -or
+        -not (Test-Path -LiteralPath (Join-Path $SitePath $asset) -PathType Leaf)) {
+        throw "The Ingress guide links to a missing or incorrect asset: $asset."
+    }
+}
+foreach ($image in @(
+    'assets/images/ingress.png'
+    'assets/images/publicipresource.png'
+    'assets/images/helmingress.png'
+)) {
+    $imageUrl = '/AKS_Lab/' + $image
+    if (-not $ingressGuide.Contains("src=`"$imageUrl`"") -or
+        -not (Test-Path -LiteralPath (Join-Path $SitePath $image) -PathType Leaf)) {
+        throw "The Ingress guide links to a missing or incorrect image: $image."
+    }
 }
 
 $storageIndex = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/6-Storage/index.html') -Raw
@@ -391,4 +437,4 @@ foreach ($asset in @(
     }
 }
 
-Write-Output "Workshop site validation passed: AKS branding, top-level module sections and nested lessons, migrated overview, $($readingOrder.Count) reading-order pages, storage, monitoring, security, RBAC and DevOps links and assets, and $($search.Count) search entries."
+Write-Output "Workshop site validation passed: AKS branding, top-level module sections and nested lessons, migrated overview, $($readingOrder.Count) reading-order pages, networking, ingress, storage, monitoring, security, RBAC and DevOps links and assets, and $($search.Count) search entries."

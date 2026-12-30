@@ -9,8 +9,8 @@ nav_order: 4
 
 ## Overview
 
-Explore pod and Service networking, application exposure, and traffic controls
-for containerized workloads on AKS.
+Explore application exposure and traffic controls for containerized workloads
+on AKS.
 
 ## Learning objectives
 
@@ -20,4 +20,11 @@ for containerized workloads on AKS.
 
 ## Exercises
 
-* [AKS networking with AGC]({{ site.baseurl }}{% link AKS_Workshop/3-Networking/01.agc.md %}): Configure ingress on the existing cluster, then optionally explore ACNS and Cilium policies on a separate cluster.
+* [AKS networking with AGC]({{ site.baseurl }}{% link AKS_Workshop/3-Networking/01.agc.md %}):
+  Configure Application Gateway for Containers on an approved cluster, then
+  optionally explore ACNS on a separate cluster.
+
+* [Ingress]({{ site.baseurl }}{% link AKS_Workshop/3-Networking/02.ingress.md %}):
+  Route traffic to two sample apps through an ingress controller. This standalone
+  learning lab includes its own manifests and supports an existing or new AKS
+  cluster. Ingress NGINX is retired; do not use it for production.
