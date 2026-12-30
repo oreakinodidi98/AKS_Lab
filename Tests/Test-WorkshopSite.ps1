@@ -48,6 +48,7 @@ $navigationTargets = @(
     'AKS_Workshop/8-Security/02.KubernetesRBAC.html'
     'AKS_Workshop/9-DevOps/'
     'AKS_Workshop/9-DevOps/01.AKS_DevOps.html'
+    'AKS_Workshop/9-DevOps/02.AKS_helm.html'
     'AKS_Workshop/2-AKS/04.Kubernetes_AKS.html'
 )
 foreach ($target in $navigationTargets) {
@@ -168,6 +169,7 @@ $readingOrder = @(
     'AKS_Workshop/8-Security/02.KubernetesRBAC.html'
     'AKS_Workshop/9-DevOps/'
     'AKS_Workshop/9-DevOps/01.AKS_DevOps.html'
+    'AKS_Workshop/9-DevOps/02.AKS_helm.html'
 )
 for ($index = 0; $index -lt $readingOrder.Count; $index++) {
     $target = $readingOrder[$index]
@@ -351,6 +353,42 @@ foreach ($asset in @(
 }
 if (@($search.Values | Where-Object { $_.doc -eq 'Build and deploy with GitHub Actions' }).Count -eq 0) {
     throw 'The search index must include the standalone GitHub Actions guide.'
+}
+$helmGuide = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/9-DevOps/02.AKS_helm.html') -Raw
+if (-not $devopsIndex.Contains('href="/AKS_Lab/AKS_Workshop/9-DevOps/02.AKS_helm.html"')) {
+    throw 'The DevOps overview must link to the standalone Helm guide.'
+}
+if (@($search.Values | Where-Object { $_.doc -eq 'Deploy with Helm' }).Count -eq 0) {
+    throw 'The search index must include the standalone Helm guide.'
+}
+foreach ($anchor in @(
+    'choose-an-aks-cluster'
+    'install-helm'
+    'explore-the-app-with-an-ai-assistant'
+    'create-a-sample-chart'
+    'understand-the-chart-files'
+    'install-and-test-the-app'
+    'upgrade-and-package-the-chart'
+    'use-helm-in-cicd-optional'
+    'clean-up'
+)) {
+    if (-not $helmGuide.Contains("id=`"$anchor`"")) {
+        throw "The Helm guide is missing its exercise section: $anchor."
+    }
+}
+foreach ($asset in @(
+    'assets/module10/charts/helm-demo/Chart.yaml'
+    'assets/module10/charts/helm-demo/values.yaml'
+    'assets/module10/charts/helm-demo/templates/configmap.yaml'
+    'assets/module10/charts/helm-demo/templates/deployment.yaml'
+    'assets/module10/charts/helm-demo/templates/service.yaml'
+    'assets/module10/charts/Caldovabakery/README.md'
+    'assets/module10/charts/Caldovabakery/values.yaml'
+)) {
+    if (-not $helmGuide.Contains("href=`"/AKS_Lab/$asset`"") -or
+        -not (Test-Path -LiteralPath (Join-Path $SitePath $asset) -PathType Leaf)) {
+        throw "The Helm guide links to a missing or incorrect asset: $asset."
+    }
 }
 
 Write-Output "Workshop site validation passed: AKS branding, top-level module sections and nested lessons, migrated overview, $($readingOrder.Count) reading-order pages, storage, monitoring, security, RBAC and DevOps links and assets, and $($search.Count) search entries."
