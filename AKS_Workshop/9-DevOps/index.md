@@ -1,6 +1,6 @@
 ---
 title: DevOps
-description: Build an application image, publish it to ACR and deploy it to AKS with GitHub Actions.
+description: Build and deploy an application to AKS with GitHub Actions or Helm.
 has_children: true
 nav_order: 10
 ---
@@ -9,22 +9,30 @@ nav_order: 10
 
 ## Overview
 
-Follow an application change from Git to a container image and an AKS deployment. Use separate GitHub Actions workflows for continuous integration (CI) and continuous delivery (CD), with short-lived Azure sign-in through OIDC.
+Build and deploy applications to AKS with GitHub Actions or Helm. These
+exercises are independent, so you can start with either one.
 
-You can start here without completing earlier modules. Reuse an approved cluster or create one, and use your student GitHub repository. The exercise copies the shared Caldova Bakery source into its own folder and deploys a separate instance with SQLite storage in a dedicated namespace. It does not depend on the earlier bakery deployment, SQL Server or its Secrets.
+The GitHub Actions exercise uses a separate copy of the Caldova Bakery source
+and its own namespace. The Helm exercise uses its own demo app and chart in
+`assets/module10`. Neither exercise depends on an earlier application
+deployment. Each includes instructions to reuse an approved cluster or create
+one for the exercise.
 
 ## Learning objectives
 
-* Prepare a writable student repository and an existing or new AKS cluster.
+* Use an existing or new AKS cluster for either exercise.
 * Configure GitHub-to-Azure federation without a client password.
 * Separate workflow image-push, kubelet image-pull and namespace deployment permissions.
 * Build and publish a commit-tagged image to ACR.
 * Deploy the selected image digest after a successful build.
-* Verify an application update and remove only the resources created here.
+* Install, upgrade and package an app with Helm.
+* Verify deployments and remove only the resources created by each exercise.
 
-## Exercise
+## Exercises
 
-Use [Build and deploy with GitHub Actions]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}) for the complete standalone exercise:
+### Build and deploy with GitHub Actions
+
+Use [Build and deploy with GitHub Actions]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}) as a standalone exercise:
 
 1. [Choose your AKS cluster]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#choose-your-aks-cluster): Reconnect to an approved cluster or create one, and check authentication, access and runner connectivity.
 
@@ -42,8 +50,11 @@ Use [Build and deploy with GitHub Actions]({{ site.baseurl }}{% link AKS_Worksho
 
 8. [Clean up the exercise]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#clean-up-the-exercise): Disable the pipelines and remove only this exercise's resources.
 
-## Files and safety
+The [guide's file list]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#files-used-in-this-exercise) links to the app, CI/CD templates and Kubernetes manifests. The private Service uses local port forwarding; no public application endpoint is required. This is an unauthenticated .NET 8 workshop demo. Use fictional data and keep it isolated.
 
-The [guide's file list]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#files-used-in-this-exercise) links to the app, CI/CD templates and Kubernetes manifests. The private Service uses local port forwarding; no public application endpoint is required.
+### Deploy with Helm
 
-The application is an unauthenticated workshop demo with an unsupported .NET 8 runtime. Use fictional data and keep it isolated. Deleting its namespace normally deletes the persistent disk and its database. Do not delete a shared cluster, registry or resource group.
+Use [Deploy with Helm]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/02.AKS_helm.md %}) to create and inspect a chart, explore its standalone demo app with an AI assistant, then install, upgrade and package it. An optional challenge introduces Helm in CI/CD. Reuse an approved AKS cluster or create one for this lab. The core lab is independent of earlier modules. The optional Caldova Bakery chart requires SQL Server and a Secret.
+
+The app's Service stays private. Access it with local port forwarding, then
+remove the exercise namespace when you finish.
