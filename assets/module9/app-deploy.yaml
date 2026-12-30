@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bakery-devops
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bakery-devops
+  template:
+    metadata:
+      labels:
+        app: bakery-devops
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bakery-devops
+          image: bakery-devops:replace-in-pipeline
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          env:
+            - name: DatabaseProvider
+              value: Sqlite
+            - name: ConnectionStrings__SqliteDatabase
+              value: Data Source=/data/caldova-bakery.db
+          volumeMounts:
+            - name: bakery-data
+              mountPath: /data
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+              httpHeaders:
+                - name: Host
+                  value: localhost
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+              httpHeaders:
+                - name: Host
+                  value: localhost
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+              httpHeaders:
+                - name: Host
+                  value: localhost
+            periodSeconds: 10
+      volumes:
+        - name: bakery-data
+          persistentVolumeClaim:
+            claimName: bakery-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bakery-devops
+spec:
+  type: ClusterIP
+  selector:
+    app: bakery-devops
+  ports:
+    - port: 8080
+      targetPort: 8080

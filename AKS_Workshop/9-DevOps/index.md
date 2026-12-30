@@ -1,6 +1,6 @@
 ---
 title: DevOps
-description: Planned exercises for building, publishing and deploying applications to AKS.
+description: Build an application image, publish it to ACR and deploy it to AKS with GitHub Actions.
 has_children: true
 nav_order: 10
 ---
@@ -9,27 +9,41 @@ nav_order: 10
 
 ## Overview
 
-Explore the delivery flow from an application change to a deployment on AKS. This module will bring together source control, container images and continuous integration and continuous delivery (CI/CD).
+Follow an application change from Git to a container image and an AKS deployment. Use separate GitHub Actions workflows for continuous integration (CI) and continuous delivery (CD), with short-lived Azure sign-in through OIDC.
 
-**Status: Content in progress.** The exercise steps, sample application and pipeline files will be added later. This module is not ready to follow yet.
+You can start here without completing earlier modules. Reuse an approved cluster or create one, and use your student GitHub repository. The exercise copies the shared Caldova Bakery source into its own folder and deploys a separate instance with SQLite storage in a dedicated namespace. It does not depend on the earlier bakery deployment, SQL Server or its Secrets.
 
-## Planned topics
+## Learning objectives
 
-* Prepare the application repository and delivery environment.
-* Build and publish a container image.
-* Deploy the application to AKS through a pipeline.
-* Verify the deployment and work through an application update.
-* Clean up the resources created for the exercise.
+* Prepare a writable student repository and an existing or new AKS cluster.
+* Configure GitHub-to-Azure federation without a client password.
+* Separate workflow image-push, kubelet image-pull and namespace deployment permissions.
+* Build and publish a commit-tagged image to ACR.
+* Deploy the selected image digest after a successful build.
+* Verify an application update and remove only the resources created here.
 
-## Prerequisites and resources
+## Exercise
 
-| Item | Status |
-| --- | --- |
-| Required tools and permissions | To be added |
-| Existing-cluster and new-cluster setup | To be added |
-| Sample application and source repository | To be added |
-| Pipeline files and Kubernetes manifests | To be added |
+Use [Build and deploy with GitHub Actions]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}) for the complete standalone exercise:
 
-## Exercises
+1. [Choose your AKS cluster]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#choose-your-aks-cluster): Reconnect to an approved cluster or create one, and check authentication, access and runner connectivity.
 
-1. [AKS DevOps]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}): Placeholder for the delivery pipeline exercise. Instructions and supporting files are coming later.
+2. [Prepare the student repository]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#prepare-the-student-repository): Obtain the separate app copy, manifests and workflow templates.
+
+3. [Prepare the namespace and registry]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#prepare-the-namespace-and-registry): Create isolated storage and ACR resources without replacing earlier workloads.
+
+4. [Configure Azure sign-in and permissions]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#configure-azure-sign-in-and-permissions): Set up federation and scoped image/deployment access.
+
+5. [Configure GitHub Actions]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#configure-github-actions): Add the required secrets and variables, then commit the workflows.
+
+6. [Build and deploy the app]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#build-and-deploy-the-app): Run CI and follow the successful image into CD.
+
+7. [Verify and update the app]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#verify-and-update-the-app): Check the rollout, browse privately and push a visible change.
+
+8. [Clean up the exercise]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#clean-up-the-exercise): Disable the pipelines and remove only this exercise's resources.
+
+## Files and safety
+
+The [guide's file list]({{ site.baseurl }}{% link AKS_Workshop/9-DevOps/01.AKS_DevOps.md %}#files-used-in-this-exercise) links to the app, CI/CD templates and Kubernetes manifests. The private Service uses local port forwarding; no public application endpoint is required.
+
+The application is an unauthenticated workshop demo with an unsupported .NET 8 runtime. Use fictional data and keep it isolated. Deleting its namespace normally deletes the persistent disk and its database. Do not delete a shared cluster, registry or resource group.

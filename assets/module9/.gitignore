@@ -1,0 +1,6 @@
+app/**/bin/
+app/**/obj/
+app/**/*.db
+app/**/*.db-*
+app/**/.env
+app/**/.env.*

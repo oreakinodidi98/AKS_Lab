@@ -319,4 +319,38 @@ if (@($search.Values | Where-Object { $_.doc -eq 'Kubernetes RBAC and Workload I
     throw 'The search index must include the standalone Kubernetes RBAC and Workload ID guide.'
 }
 
-Write-Output "Workshop site validation passed: AKS branding, top-level module sections and nested lessons, migrated overview, $($readingOrder.Count) reading-order pages, storage, monitoring, security and RBAC links and assets, and $($search.Count) search entries."
+$devopsIndex = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/9-DevOps/index.html') -Raw
+$devopsGuide = Get-Content -LiteralPath (Join-Path $SitePath 'AKS_Workshop/9-DevOps/01.AKS_DevOps.html') -Raw
+foreach ($anchor in @(
+    'choose-your-aks-cluster'
+    'prepare-the-student-repository'
+    'prepare-the-namespace-and-registry'
+    'configure-azure-sign-in-and-permissions'
+    'configure-github-actions'
+    'build-and-deploy-the-app'
+    'verify-and-update-the-app'
+    'clean-up-the-exercise'
+    'files-used-in-this-exercise'
+)) {
+    $target = "/AKS_Lab/AKS_Workshop/9-DevOps/01.AKS_DevOps.html#$anchor"
+    if (-not $devopsIndex.Contains("href=`"$target`"") -or -not $devopsGuide.Contains("id=`"$anchor`"")) {
+        throw "The DevOps overview has a missing or incorrect exercise link: $target."
+    }
+}
+foreach ($asset in @(
+    'assets/module3/Dockerfile'
+    'assets/module9/aks_workshop_ci.yaml'
+    'assets/module9/aks_workshop_cd.yaml'
+    'assets/module9/app-deploy.yaml'
+    'assets/module9/bakery-pvc.yaml'
+)) {
+    if (-not $devopsGuide.Contains("href=`"/AKS_Lab/$asset`"") -or
+        -not (Test-Path -LiteralPath (Join-Path $SitePath $asset) -PathType Leaf)) {
+        throw "The DevOps guide links to a missing or incorrect asset: $asset."
+    }
+}
+if (@($search.Values | Where-Object { $_.doc -eq 'Build and deploy with GitHub Actions' }).Count -eq 0) {
+    throw 'The search index must include the standalone GitHub Actions guide.'
+}
+
+Write-Output "Workshop site validation passed: AKS branding, top-level module sections and nested lessons, migrated overview, $($readingOrder.Count) reading-order pages, storage, monitoring, security, RBAC and DevOps links and assets, and $($search.Count) search entries."

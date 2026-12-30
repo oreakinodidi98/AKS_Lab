@@ -1,0 +1,130 @@
+name: AKS Workshop - Deploy to AKS
+
+on:
+  workflow_run:
+    workflows: ["AKS Workshop - Build and Push to ACR"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: aks-devops-deploy
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+  AKS_CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
+  AKS_NAMESPACE: ${{ vars.AKS_NAMESPACE }}
+  ACR_NAME: ${{ vars.ACR_NAME }}
+  ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+  IMAGE_NAME: caldova-bakery-devops
+  BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
+  AZURE_CORE_OUTPUT: none
+
+jobs:
+  deploy:
+    # Never give an untrusted PR build the deployment identity.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the successful CI commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Check deployment settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${RESOURCE_GROUP:?Set RESOURCE_GROUP}"
+          : "${AKS_CLUSTER_NAME:?Set AKS_CLUSTER_NAME}"
+          : "${AKS_NAMESPACE:?Set AKS_NAMESPACE}"
+          : "${ACR_NAME:?Set ACR_NAME}"
+          : "${ACR_LOGIN_SERVER:?Set ACR_LOGIN_SERVER}"
+          [[ "$BUILD_SHA" =~ ^[0-9a-f]{40}$ ]]
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Select kubectl version
+        id: cluster
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(az aks show --resource-group "$RESOURCE_GROUP" --name "$AKS_CLUSTER_NAME" --query kubernetesVersion --output tsv)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install matching kubectl
+        uses: Azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5.2.0
+        with:
+          version: ${{ steps.cluster.outputs.version }}
+
+      - name: Install kubelogin
+        uses: Azure/use-kubelogin@0ce7c36141aa27d4934872cf00b0120804c98a29 # v1.3
+        with:
+          kubelogin-version: latest
+
+      - name: Connect using the deployment identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          export KUBECONFIG="$RUNNER_TEMP/aks-devops.config"
+          echo "KUBECONFIG=$KUBECONFIG" >> "$GITHUB_ENV"
+          az aks get-credentials --resource-group "$RESOURCE_GROUP" --name "$AKS_CLUSTER_NAME" --file "$KUBECONFIG"
+          kubelogin convert-kubeconfig --login azurecli
+
+      - name: Resolve the CI image and check storage
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest=$(az acr repository show --name "$ACR_NAME" --image "$IMAGE_NAME:sha-$BUILD_SHA" --query digest --output tsv)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "reference=$ACR_LOGIN_SERVER/$IMAGE_NAME@$digest" >> "$GITHUB_OUTPUT"
+          # WaitForFirstConsumer can leave the new claim Pending until the app is scheduled.
+          phase=$(kubectl get pvc bakery-data --namespace "$AKS_NAMESPACE" --output jsonpath='{.status.phase}')
+          [[ "$phase" == "Pending" || "$phase" == "Bound" ]]
+
+      - name: Deploy the selected image
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_REFERENCE: ${{ steps.image.outputs.reference }}
+        run: |
+          set -euo pipefail
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current_sha" != "$BUILD_SHA" ]]; then
+            echo "::error::main has advanced. Run CI for the current main commit."
+            exit 1
+          fi
+          directory="$RUNNER_TEMP/aks-devops-release"
+          mkdir -p "$directory"
+          cp assets/module9/app-deploy.yaml "$directory/app-deploy.yaml"
+          cat > "$directory/kustomization.yaml" <<EOF
+          apiVersion: kustomize.config.k8s.io/v1beta1
+          kind: Kustomization
+          namespace: $AKS_NAMESPACE
+          resources:
+            - app-deploy.yaml
+          images:
+            - name: bakery-devops
+              newName: $ACR_LOGIN_SERVER/$IMAGE_NAME
+              digest: ${IMAGE_REFERENCE##*@}
+          EOF
+          kubectl apply -k "$directory"
+          kubectl rollout status deployment/bakery-devops --namespace "$AKS_NAMESPACE" --timeout=10m
+          actual=$(kubectl get deployment bakery-devops --namespace "$AKS_NAMESPACE" --output jsonpath='{.spec.template.spec.containers[0].image}')
+          [[ "$actual" == "$IMAGE_REFERENCE" ]]
