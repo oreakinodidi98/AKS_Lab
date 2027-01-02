@@ -230,6 +230,8 @@ foreach ($anchor in @(
     'prepare-the-sample-applications'
     'install-the-ingress-controller'
     'route-traffic-to-the-applications'
+    'add-tls-for-https'
+    'important-notice-ingress-api-and-gateway-api'
     'clean-up'
 )) {
     if (-not $ingressGuide.Contains("id=`"$anchor`"")) {
@@ -243,6 +245,9 @@ foreach ($asset in @(
     'assets/module2/ingress/app2-deploy.yaml'
     'assets/module2/ingress/app2-svc.yaml'
     'assets/module2/ingress/app-ingress.yaml'
+    'assets/module2/TLS/namespace.yaml'
+    'assets/module2/TLS/app1-tls-deploy.yaml'
+    'assets/module2/TLS/app2-tls-deploy.yaml'
 )) {
     if (-not $ingressGuide.Contains("href=`"/AKS_Lab/$asset`"") -or
         -not (Test-Path -LiteralPath (Join-Path $SitePath $asset) -PathType Leaf)) {
@@ -253,6 +258,7 @@ foreach ($image in @(
     'assets/images/ingress.png'
     'assets/images/publicipresource.png'
     'assets/images/helmingress.png'
+    'assets/images/nginx.png'
 )) {
     $imageUrl = '/AKS_Lab/' + $image
     if (-not $ingressGuide.Contains("src=`"$imageUrl`"") -or
